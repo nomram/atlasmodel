@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>HOC Sketch Studio</title>
+<style>
+  :root {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #242923;
+    background: #f5f5f0;
+    --ink: #242923;
+    --muted: #59635a;
+    --accent: #305443;
+    --line: #dedfd7;
+    --panel: #fbfbf7;
+    --stage: #e8e9e1;
+    --active: #e4ede3;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 325px; }
+  button, input, select { font: inherit; }
+  button, select {
+    border: 1px solid #d5dad1; border-radius: var(--radius); background: white;
+    color: var(--ink); min-height: 36px; padding: 6px 11px;
+  }
+  button { cursor: pointer; }
+  button:hover:not(:disabled), select:hover { border-color: #9cab9e; background: #f4f7f2; }
+  button:disabled { opacity: .43; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid #466a55; outline-offset: 3px;
+  }
+  .app { display: flex; flex-direction: column; min-height: 605px; height: 100dvh; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 65px; padding: 10px 22px; background: #fbfbf7; border-bottom: 1px solid var(--line);
+  }
+  .identity { display: flex; align-items: center; gap: 11px; }
+  .monogram {
+    display: grid; place-items: center; border-radius: 8px; width: 35px; height: 35px;
+    font-size: 10px; font-weight: 800; letter-spacing: .075em; color: white; background: #305443;
+  }
+  h1, h2 { margin: 0; }
+  h1 { font-size: 19px; line-height: 1.15; font-weight: 680; letter-spacing: -.025em; }
+  h2 { font-size: 13px; font-weight: 700; }
+  .header-actions, .viewer-actions, .action-pair { display: flex; align-items: center; gap: 7px; }
+  .symbol { font-size: 16px; margin-right: 3px; line-height: 0; }
+  .primary { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 650; }
+  .primary:hover:not(:disabled) { color: white; background: #244535; border-color: #244535; }
+  .workspace {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: minmax(154px, 194px) minmax(0, 1fr) minmax(226px, 272px);
+  }
+  .references, .inspector { display: flex; min-height: 0; flex-direction: column; background: var(--panel); }
+  .references { border-right: 1px solid var(--line); }
+  .inspector { border-left: 1px solid var(--line); overflow-y: auto; }
+  .section-head { padding: 17px 15px 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .count { color: var(--muted); font-size: 12px; }
+  .library-actions, .source-tabs { display: flex; flex-wrap: wrap; padding: 0 9px 8px; gap: 5px; }
+  .library-actions button, .source-tabs button { flex: 1; min-height: 28px; padding: 3px 4px; font-size: 11px; }
+  .source-tabs [aria-pressed="true"], .setting-scope [aria-pressed="true"] { background: var(--active); border-color: #b7c9b8; color: #233e2e; font-weight: 650; }
+  .library {
+    display: flex; flex-direction: column; overflow: auto; gap: 4px; padding: 0 9px 13px;
+    scrollbar-width: thin;
+  }
+  .reference {
+    display: flex; align-items: center; text-align: left; gap: 9px; font-size: 12px;
+    padding: 4px 5px; background: transparent; border-color: transparent; flex-shrink: 0;
+  }
+  .reference[aria-current="true"] { background: var(--active); border-color: #b7c9b8; color: #233e2e; font-weight: 650; }
+  .reference canvas {
+    background: white; width: 43px; height: 40px; border: 1px solid #d8ddd3; border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .reference-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .reference .marked { margin-left: auto; margin-right: 4px; color: var(--accent); font-size: 15px; }
+  .viewer { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--stage); }
+  .viewer-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: #f3f4ed; padding: 9px 14px; min-height: 49px;
+  }
+  .viewer-bar { border-bottom: 1px solid var(--line); }
+  .viewer-bar strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .viewer-bar button { min-height: 30px; font-size: 12px; }
+  .preview-modes { display: flex; flex-wrap: wrap; gap: 5px; }
+  .preview-modes [aria-pressed="true"] { background: var(--active); border-color: #a9bea9; color: #254632; font-weight: 650; }
+  .viewer-information { min-width: 0; }
+  .viewer-information p { font-size: 11px; color: var(--muted); margin: 3px 0 0; overflow-wrap: anywhere; }
+  #output-size { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .stage { flex: 1; min-height: 0; min-width: 0; padding: 17px; overflow: auto; display: grid; place-items: center; }
+  .stage.zoomed { place-items: start center; }
+  .stage.drop-target { outline: 2px dashed var(--accent); outline-offset: -8px; background: #e2ebe0; }
+  .empty-view { text-align: center; max-width: 330px; padding: 20px; }
+  .empty-view h2 { font-size: 23px; letter-spacing: -.025em; }
+  .empty-view p { color: var(--muted); font-size: 13px; margin: 9px 0 15px; }
+  .paper {
+    position: relative; flex: none; background: #fff; overflow: hidden;
+    box-shadow: 0 1px 3px #29312627, 0 9px 24px #29312616;
+  }
+  .art { position: absolute; }
+  .art canvas { width: 100%; height: 100%; display: block; }
+  .art.painting { cursor: none; touch-action: none; }
+  .art.painting canvas { touch-action: none; }
+  .art.smart-painting { cursor: crosshair; }
+  .brush-ring {
+    position: absolute; pointer-events: none; transform: translate(-50%, -50%);
+    border: 1.3px solid #2e5742; border-radius: 50%; box-shadow: 0 0 0 1px #fff9;
+  }
+  .controls, .mask-panel { margin: 0 15px; }
+  .control { margin: 0 0 14px; }
+  .control label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 550; margin-bottom: 6px; }
+  .color-box { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 5px; }
+  .color-box span { width: 15px; height: 15px; border: 1px solid #2224; border-radius: 3px; }
+  .plate-pencils { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 8px 0 2px; }
+  .plate-pencils label { display: grid; gap: 4px; font-size: 11px; color: var(--muted); margin: 0; }
+  .plate-pencils input {
+    width: 100%; height: 27px; padding: 1px; border: 1px solid #d5dad1;
+    background: white; border-radius: 5px; cursor: pointer;
+  }
+  output { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 450; }
+  input[type="range"] { margin: 0; width: 100%; accent-color: var(--accent); display: block; height: 20px; cursor: pointer; }
+  .subtle-button { font-size: 12px; min-height: 28px; padding: 3px 8px; }
+  .setting-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+  .setting-scope button { min-height: 31px; font-size: 12px; padding: 3px 5px; }
+  .overridden { color: var(--accent); font-weight: 700; }
+  .divider { height: 1px; border: 0; background: var(--line); margin: 2px 0 14px; }
+  .layout-control { display: grid; grid-template-columns: 1fr 1.32fr; gap: 6px; align-items: center; margin-bottom: 17px; font-size: 13px; }
+  .layout-control select { min-width: 0; min-height: 32px; padding: 4px 5px; background: #fff; font-size: 12px; }
+  #brush-presets, #pencil-presets { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .mask-panel { border-top: 1px solid var(--line); padding: 15px 0; }
+  .mask-panel h2 { margin-bottom: 10px; }
+  .segmented { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 12px; }
+  .segmented button { min-width: 0; font-size: 12px; padding: 4px; min-height: 34px; }
+  .segmented [aria-pressed="true"], #zoom[aria-pressed="true"] { background: var(--active); color: #254632; border-color: #a9bea9; font-weight: 650; }
+  .helper { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 2px 0 0; }
+  .mask-panel .control { margin-bottom: 9px; }
+  .mask-options { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .mask-options button { flex: 1 1 45%; font-size: 11px; min-height: 29px; padding: 3px 4px; }
+  .mask-options [aria-pressed="true"] { background: var(--active); border-color: #a9bea9; }
+  [hidden] { display: none !important; }
+  @media (max-width: 890px) {
+    .workspace { grid-template-columns: 141px minmax(0, 1fr) 212px; }
+    .controls, .mask-panel { margin-left: 12px; margin-right: 12px; }
+    .header-actions .symbol { margin-right: 0; }
+    .topbar { padding-left: 13px; padding-right: 13px; }
+  }
+  @media (max-width: 670px) {
+    .app { height: auto; min-height: 100dvh; }
+    .topbar { align-items: flex-start; flex-wrap: wrap; min-height: 58px; padding: 8px 11px; }
+    .header-actions { gap: 4px; }
+    .header-actions button { min-height: 33px; padding: 4px 6px; font-size: 12px; }
+    h1 { font-size: 16px; } .monogram { width: 30px; height: 30px; }
+    .workspace { display: flex; flex-direction: column; }
+    .references { border-right: 0; border-bottom: 1px solid var(--line); }
+    .references .section-head { padding: 9px 11px 6px; }
+    .library { flex-direction: row; gap: 4px; padding-bottom: 8px; }
+    .reference { display: grid; justify-items: center; gap: 3px; text-align: center; position: relative; }
+    .reference-name { max-width: 90px; }
+    .reference .marked { position: absolute; top: 0; right: 0; margin: 0; }
+    .viewer { min-height: 440px; height: 62dvh; }
+    .viewer-bar { flex-wrap: wrap; }
+    .preview-modes { order: 3; width: 100%; }
+    .preview-modes button { flex: 1 1 auto; }
+    .inspector { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+    .inspector .section-head { padding: 14px 12px; }
+    #output-size { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="identity"><span class="monogram" aria-hidden="true">HOC</span><h1>Sketch Studio</h1></div>
+    <div class="header-actions">
+      <button id="undo" type="button" disabled title="Ctrl+Z"><span class="symbol" aria-hidden="true">↶</span> Undo</button>
+      <button id="redo" type="button" disabled title="Ctrl+Shift+Z or Ctrl+Y"><span class="symbol" aria-hidden="true">↷</span> Redo</button>
+      <button class="primary" id="download-all" type="button" disabled>Download all</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="references" aria-label="Source images">
+      <div class="section-head"><h2>Images</h2><span class="count" id="image-count">0</span></div>
+      <div class="source-tabs" aria-label="Image sets">
+        <button type="button" id="local-set" aria-pressed="true">My images</button>
+        <button type="button" id="hoc-set" aria-pressed="false">HOC photos</button>
+        <button type="button" id="drawings-set" aria-pressed="false" hidden>Drawings</button>
+      </div>
+      <div class="library-actions">
+        <button type="button" id="add-files">Add images</button>
+        <button type="button" id="add-folder">Open folder</button>
+      </div>
+      <input id="files" type="file" accept="image/*" multiple hidden>
+      <input id="folder" type="file" webkitdirectory multiple hidden>
+      <div class="library" id="library"></div>
+    </aside>
+    <section class="viewer" aria-label="Drawing preview">
+      <div class="viewer-bar">
+        <div class="viewer-information">
+          <strong id="active-image">Preview</strong>
+          <p id="status" role="status"></p>
+        </div>
+        <div class="preview-modes" id="preview-modes" aria-label="Preview mode">
+          <button type="button" data-view="original" aria-pressed="true">Original</button>
+          <button type="button" data-view="masked" aria-pressed="false">Masked</button>
+          <button type="button" data-view="sketch" aria-pressed="false">Sketch</button>
+          <button type="button" data-view="plate" aria-pressed="false">Anatomy Plate</button>
+          <button type="button" data-view="brush" aria-pressed="false">Paintbrush</button>
+          <button type="button" data-view="pencil" aria-pressed="false">Colored Pencil</button>
+        </div>
+        <div class="viewer-actions">
+          <span id="output-size"></span>
+          <button id="zoom" type="button" aria-pressed="false" disabled>Zoom in</button>
+          <button id="download-one" type="button" disabled>Download PNG</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty-view" id="empty-view">
+          <h2>Open an image to start</h2>
+          <p>Drop images here, or open a folder to match files like photo.jpg and photo_mask.png.</p>
+          <button class="primary" id="open-empty" type="button">Choose images</button>
+        </div>
+        <div class="paper" id="paper" hidden>
+          <div class="art" id="art">
+            <canvas id="preview" aria-label="Live preview of the selected drawing"></canvas>
+            <div class="brush-ring" id="brush-ring" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside class="inspector" aria-label="Drawing and mask controls">
+      <div class="section-head"><h2>Drawing</h2><button class="subtle-button" id="reset" type="button">Reset style</button></div>
+      <div class="controls">
+        <div class="setting-scope" aria-label="Drawing settings scope">
+          <button type="button" id="global-style" aria-pressed="true">All images</button>
+          <button type="button" id="image-style" aria-pressed="false" disabled>This image</button>
+        </div>
+        <div class="layout-control" id="brush-presets" hidden>
+          <label for="brushPreset">Brush preset</label>
+          <select id="brushPreset"></select>
+        </div>
+        <div class="layout-control" id="pencil-presets" hidden>
+          <label for="pencilPreset">Pencil preset</label>
+          <select id="pencilPreset"></select>
+        </div>
+        <div class="control"><label for="weight"><span id="weight-label">Line weight</span><output id="weight-value"></output></label><input id="weight" type="range" min="0" max="100"></div>
+        <div class="control"><label for="detail"><span id="detail-label">Fine detail</span><output id="detail-value"></output></label><input id="detail" type="range" min="0" max="100"></div>
+        <div class="control" id="shade-control"><label for="shade"><span id="shade-label">Soft shading</span><output id="shade-value"></output></label><input id="shade" type="range" min="0" max="100"></div>
+        <div class="control"><label for="smooth">Edge smoothing <output id="smooth-value"></output></label><input id="smooth" type="range" min="0" max="100"></div>
+        <div class="control" id="plate-controls" hidden>
+          <label for="sketchOpacity">Sketch overlay opacity <output id="sketchOpacity-value"></output></label>
+          <input id="sketchOpacity" type="range" min="0" max="100" step="1">
+          <div class="plate-pencils" aria-label="Three pencil colors">
+            <label for="plateLight">Light<input id="plateLight" type="color" value="#b88859"></label>
+            <label for="plateMid">Midtone<input id="plateMid" type="color" value="#8d5c46"></label>
+            <label for="plateDark">Outline<input id="plateDark" type="color" value="#3b302b"></label>
+          </div>
+        </div>
+        <div class="control" id="pencil-controls" hidden>
+          <label for="pencils">Pencils in the box <output id="pencils-value"></output></label>
+          <input id="pencils" type="range" min="3" max="24" step="1">
+          <div class="color-box" id="color-box" aria-label="Available pencil colors"></div>
+        </div>
+        <div class="layout-control"><label for="layout">Export size</label><select id="layout"><option value="crop">Original size</option><option value="a4">A4 paper</option></select></div>
+      </div>
+      <section class="mask-panel" aria-label="Manual masking">
+        <h2>Mask brush</h2>
+        <div class="mask-options">
+          <button type="button" id="auto-mask" aria-pressed="false" disabled>Auto outline</button>
+          <button type="button" id="import-mask" disabled>Import mask</button>
+          <button type="button" id="invert-mask" aria-pressed="false" hidden>Invert mask</button>
+          <button type="button" id="clear-mask" hidden>Clear mask</button>
+          <button type="button" id="download-mask" disabled>Download mask</button>
+        </div>
+        <input id="mask-file" type="file" accept="image/*" hidden>
+        <div class="segmented" id="brush-tools">
+          <button type="button" data-tool="view" aria-pressed="true">View</button>
+          <button type="button" data-tool="erase" aria-pressed="false">Erase</button>
+          <button type="button" data-tool="restore" aria-pressed="false">Restore</button>
+          <button type="button" data-tool="smart" aria-pressed="false">Smart erase</button>
+        </div>
+        <div class="control"><label for="brush-size">Brush size <output id="brush-value">4%</output></label><input id="brush-size" type="range" min="1" max="22" value="4"></div>
+        <p class="helper" id="brush-hint">Auto outline works best against a simple background. Smart erase fills a connected area up to strong edges.</p>
+      </section>
+    </aside>
+  </main>
+</div>
+<script type="application/json" id="features" data-catalog="sketch-studio/catalog.json">[]</script>
+<script src="sketch-studio/hoc_local_images.js"></script>
+<script src="sketch-studio/hoc_color_media.js"></script>
+<script src="sketch-studio/hoc_anatomy_plate.js"></script>
+<script src="sketch-studio/hoc_studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+---
+layout: null
+---
+{%- assign paths = site.static_files | map: "path" -%}
+{%- assign image_types = ".png,.jpg,.jpeg,.webp,.avif,.bmp,.gif" | split: "," -%}
+{%- assign comma = "" -%}
+[
+{%- for file in site.static_files -%}
+  {%- assign source = file.path | remove_first: "/" -%}
+  {%- assign folder = source | split: "/" | first -%}
+  {%- assign extension = file.extname | downcase -%}
+  {%- assign suffix = file.basename | slice: -5, 5 | downcase -%}
+  {%- if folder == "hocdata" or folder == "hand drawn anatomy" -%}
+    {%- if image_types contains extension and suffix != "_mask" -%}
+      {%- assign parent_length = file.path.size | minus: file.name.size -%}
+      {%- assign parent = file.path | slice: 0, parent_length -%}
+      {%- assign sibling_mask = parent | append: file.basename | append: "_mask.png" -%}
+      {%- assign bundled_mask = "/sketch-studio/masks" | append: sibling_mask -%}
+      {%- assign mask = nil -%}
+      {%- if paths contains sibling_mask -%}
+        {%- assign mask = sibling_mask | remove_first: "/" -%}
+      {%- elsif paths contains bundled_mask -%}
+        {%- assign mask = bundled_mask | remove_first: "/" -%}
+      {%- endif -%}
+      {%- assign collection = "hoc" -%}
+      {%- if folder == "hand drawn anatomy" -%}
+        {%- assign collection = "drawings" -%}
+      {%- endif -%}
+      {{ comma }}{"collection":{{ collection | jsonify }},"name":{{ file.basename | jsonify }},"source":{{ source | jsonify }},"mask":{{ mask | jsonify }}}
+      {%- assign comma = "," -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+]

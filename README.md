@@ -14,3 +14,7 @@ Anyone may use, copy, modify, and share the photos and drawings in both collecti
 Suggested credit: **Images by HOC.**
 
 These terms apply to the images. The [MIT license](LICENSE) applies to the project's software and associated documentation.
+
+## 3D models
+
+The [HOC 3D models](HOC3dmodel/) are fully artist-made. Anyone may use, copy, modify, and share the models free of charge for any purpose, including commercial projects. Credit **3D models by HOC** in every project that uses them.

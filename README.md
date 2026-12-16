@@ -17,4 +17,6 @@ These terms apply to the images. The [MIT license](LICENSE) applies to the proje
 
 ## 3D models
 
-The [HOC 3D models](HOC3dmodel/) are fully artist-made. Anyone may use, copy, modify, and share the models free of charge for any purpose, including commercial projects. Credit **3D models by HOC** in every project that uses them.
+The [HOC 3D models](HOC3dmodel/) depict fictional people and use fictional names. The models were created with [Tripo Studio](https://studio.tripo3d.ai/), using human-made drawings as references for AI-assisted 3D design.
+
+Anyone may use, copy, modify, and share the models free of charge for any purpose, including commercial projects. Credit **3D models by HOC** in every project that uses them.

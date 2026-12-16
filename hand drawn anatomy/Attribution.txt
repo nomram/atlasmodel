@@ -1,0 +1,3 @@
+Images by HOC
+Source: https://github.com/nomram/atlasmodel
+Usage and credit: https://github.com/nomram/atlasmodel#image-use-and-attribution

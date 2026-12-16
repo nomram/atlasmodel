@@ -2,9 +2,14 @@
 
 This project shares images made by consenting adults. They are available for 3D model tuning, for artists and game developers, for medical professionals, and for any other purpose.
 
+## Image collections
+
+- [Original HOC photos](hocdata/) contain the source anatomy references.
+- [Hand drawn anatomy](hand%20drawn%20anatomy/) contains 15 pencil-style PNG drawings derived from the HOC photos.
+
 ## Image use and attribution
 
-Anyone may use, copy, modify, and share the images in [`hocdata/`](hocdata/) free of charge, including for commercial projects. Credit **HOC** in every project that uses the images, including projects that use them as training or tuning data or incorporate modified versions.
+Anyone may use, copy, modify, and share the photos and drawings in both collections free of charge, including for commercial projects. Credit **HOC** in every project that uses the images, including projects that use them as training or tuning data or incorporate modified versions.
 
 Suggested credit: **Images by HOC.**
 
